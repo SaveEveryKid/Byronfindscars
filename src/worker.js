@@ -4,12 +4,13 @@
 //   /api/status          freshness
 //   /status?key=         run log, alerts, raw pages (ADMIN_KEY)
 //   POST /admin/sync?key=  run one cycle now
-//   everything else      static files in /public
+//   everything else      static files from /public, bundled into the script
 
 import { runSync } from './sync.js';
 import { inventory, status } from './api.js';
 import { statusPage, rawPage } from './status.js';
 import { loadConfig } from './config.js';
+import { serveStatic } from './static.js';
 
 const keyOk = (request, env) => {
   const cfg = loadConfig(env);
@@ -42,7 +43,7 @@ export default {
       console.error('request failed', p, e?.stack || e);
       return new Response(JSON.stringify({ error: 'temporarily unavailable' }), { status: 503, headers: { 'content-type': 'application/json', 'retry-after': '30' } });
     }
-    return env.ASSETS.fetch(request);
+    return serveStatic(request);
   },
 
   async scheduled(event, env, ctx) {

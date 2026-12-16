@@ -53,3 +53,13 @@ Operations page: `/status?key=ADMIN_KEY` (run log, alerts, saved raw pages, "run
 If the store provides a CSV/XML feed, add a reader that produces the same vehicle objects
 `parseListingPage` returns and call it from `runSync` in place of the page loop; everything
 after "apply" (upsert, deletes, guards, alerts) stays the same.
+
+## Deploying
+
+Static files in `public/` are bundled into the Worker script at build time
+(`scripts/build-static.mjs`, run automatically by `wrangler deploy`), so a
+deploy is a single script upload:
+
+    npx wrangler d1 migrations apply byronfindscars --remote
+    npx wrangler deploy
+    npx wrangler secret put ADMIN_KEY

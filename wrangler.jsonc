@@ -6,20 +6,18 @@
   "workers_dev": true,
   "observability": { "enabled": true },
 
-  "assets": {
-    "directory": "./public",
-    "binding": "ASSETS",
-    "html_handling": "auto-trailing-slash",
-    "not_found_handling": "404-page",
-    "run_worker_first": ["/api/*", "/status", "/status/*", "/admin/*"]
-  },
+  // Static files are bundled into the script as modules (npm run build).
+  "build": { "command": "node scripts/build-static.mjs" },
+  "rules": [
+    { "type": "Data", "globs": ["**/*.bin"], "fallthrough": false }
+  ],
 
   // Cron fires every 30 minutes. After repeated failures the sync itself skips
   // every other tick (60-minute cadence) — see DEGRADED_CADENCE_MINUTES.
   "triggers": { "crons": ["*/30 * * * *"] },
 
   "d1_databases": [
-    { "binding": "DB", "database_name": "byronfindscars", "database_id": "REPLACED_AT_DEPLOY", "migrations_dir": "migrations" }
+    { "binding": "DB", "database_name": "byronfindscars", "database_id": "9ac6901b-afc8-419d-9385-14d8b35aa8ff", "migrations_dir": "migrations" }
   ],
 
   "vars": {
