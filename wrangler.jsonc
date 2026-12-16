@@ -4,6 +4,10 @@
   "main": "src/worker.js",
   "compatibility_date": "2026-11-01",
   "workers_dev": true,
+  "routes": [
+    { "pattern": "byronfindscars.com", "custom_domain": true },
+    { "pattern": "www.byronfindscars.com", "custom_domain": true }
+  ],
   "observability": { "enabled": true },
 
   // Static files are bundled into the script as modules (npm run build).
