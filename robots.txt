@@ -1,0 +1,125 @@
+# robots.txt — byronfindscars.com
+# Last reviewed: 2026-08-25
+#
+# Policy: everything open.
+#
+# This is a local, name-based business. Getting quoted by an AI
+# assistant when somebody asks "who's a good car salesman in
+# Florence" is free advertising, so all three crawler families are
+# allowed: search indexers, training collectors, and the live
+# fetchers that pull a page when a real person asks about it.
+#
+# Re-check this file about twice a year. New agents show up
+# regularly and old ones change names.
+
+
+# ---------------------------------------------------------------
+# CATCH-ALL — any crawler not named below gets full access.
+# Keep this. It's the backstop that stops a future edit, or a bot
+# that didn't exist when this was written, from getting locked out.
+# ---------------------------------------------------------------
+User-agent: *
+Allow: /
+
+
+# ---------------------------------------------------------------
+# TRADITIONAL SEARCH
+# ---------------------------------------------------------------
+User-agent: Googlebot
+Allow: /
+
+User-agent: Bingbot
+Allow: /
+
+User-agent: DuckDuckBot
+Allow: /
+
+User-agent: Applebot
+Allow: /
+
+
+# ---------------------------------------------------------------
+# OPENAI / CHATGPT
+#   GPTBot        — model training
+#   OAI-SearchBot — builds the ChatGPT search index (citations)
+#   ChatGPT-User  — live fetch when a person asks about your page
+# ---------------------------------------------------------------
+User-agent: GPTBot
+Allow: /
+
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+
+# ---------------------------------------------------------------
+# ANTHROPIC / CLAUDE
+#   ClaudeBot        — model training
+#   Claude-SearchBot — search index
+#   Claude-User      — live fetch on a person's request
+# ---------------------------------------------------------------
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: Claude-SearchBot
+Allow: /
+
+User-agent: Claude-User
+Allow: /
+
+User-agent: anthropic-ai
+Allow: /
+
+
+# ---------------------------------------------------------------
+# PERPLEXITY
+# ---------------------------------------------------------------
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Perplexity-User
+Allow: /
+
+
+# ---------------------------------------------------------------
+# GOOGLE AI (Gemini, AI Overviews grounding)
+# Google-Extended is a policy token, not a crawler. It controls
+# AI use only and has zero effect on normal Google ranking.
+# ---------------------------------------------------------------
+User-agent: Google-Extended
+Allow: /
+
+
+# ---------------------------------------------------------------
+# APPLE INTELLIGENCE
+# Also a policy token, not a separate crawler.
+# ---------------------------------------------------------------
+User-agent: Applebot-Extended
+Allow: /
+
+
+# ---------------------------------------------------------------
+# EVERYONE ELSE WORTH NAMING
+# ---------------------------------------------------------------
+User-agent: meta-externalagent
+Allow: /
+
+User-agent: Meta-ExternalFetcher
+Allow: /
+
+User-agent: Amazonbot
+Allow: /
+
+User-agent: DuckAssistBot
+Allow: /
+
+User-agent: MistralAI-User
+Allow: /
+
+User-agent: CCBot
+Allow: /
+
+
+Sitemap: https://byronfindscars.com/sitemap.xml
