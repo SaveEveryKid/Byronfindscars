@@ -1,0 +1,47 @@
+{
+  // byronfindscars.com — static site + inventory mirror on Cloudflare Workers
+  "name": "byronfindscars",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-11-01",
+  "workers_dev": true,
+  "observability": { "enabled": true },
+
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page",
+    "run_worker_first": ["/api/*", "/status", "/status/*", "/admin/*"]
+  },
+
+  // Cron fires every 30 minutes. After repeated failures the sync itself skips
+  // every other tick (60-minute cadence) — see DEGRADED_CADENCE_MINUTES.
+  "triggers": { "crons": ["*/30 * * * *"] },
+
+  "d1_databases": [
+    { "binding": "DB", "database_name": "byronfindscars", "database_id": "REPLACED_AT_DEPLOY", "migrations_dir": "migrations" }
+  ],
+
+  "vars": {
+    "SITE_URL": "https://byronfindscars.com",
+    "SOURCE_BASE_URL": "https://www.singingrivertoyota.com",
+    "SOURCE_LIST_PATH": "/new-vehicles/",
+    "SOURCE_PAGE_PARAM": "_p",
+    "SOURCE_MAX_PAGES": "60",
+    "PAGE_DELAY_MS": "1500",
+    "RETRY_DELAYS_MS": "[2000, 8000, 30000]",
+    "CRAWLER_USER_AGENT": "ByronFindsCarsInventorySync/1.0 (+https://byronfindscars.com/)",
+    "EXCLUDED_LOCATIONS": "[\"Steve Rayman Chevrolet\"]",
+    "HIDDEN_STATUSES": "[\"Build Phase\"]",
+    "CADENCE_MINUTES": "30",
+    "DEGRADED_CADENCE_MINUTES": "60",
+    "FAILURES_BEFORE_DEGRADE": "2",
+    "BLOCK_COOLDOWN_MINUTES": "60",
+    "STALE_AFTER_MINUTES": "75",
+    "HARD_DELETE_AFTER_HOURS": "24",
+    "DROP_ALERT_FRACTION": "0.25",
+    "FEE_DISCLOSURE": "Price includes a mandatory $899 dealer fee. Tax, title and tags are not included.",
+    "SYNC_ENABLED": "true"
+  }
+  // Secrets (wrangler secret put): ADMIN_KEY, ALERT_WEBHOOK_URL (optional)
+}
