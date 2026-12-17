@@ -53,3 +53,17 @@ test('the bookmark is valid JavaScript and carries the key', () => {
   assert.match(code, /cap123/);
   assert.match(code, /singingrivertoyota\.com/);
 });
+
+test('condition comes from the dealer link, and new cars carry no mileage', async () => {
+  const { parseListingPage } = await import('../src/parse.js');
+  const { makeVin } = await import('./helpers.js');
+  const vin = makeVin(77), vin2 = makeVin(78);
+  const card = (v, slug, miles) => `<div class="vehicle-card"><a href="/inventory/${slug}-2027-toyota-tundra-limited-${v.toLowerCase()}/">2027 Toyota Tundra Limited</a><span>VIN: ${v}</span><span>Mileage: ${miles}</span><span>Price: $61,000</span></div>`;
+  const html = `<html><body>${card(vin, 'new', '10,000')}${card(vin2, 'used', '31,200')}</body></html>`;
+  const r = parseListingPage(html, { pageUrl: 'https://www.singingrivertoyota.com/new-vehicles/' });
+  const a = r.vehicles.find((v) => v.vin === vin), b = r.vehicles.find((v) => v.vin === vin2);
+  assert.equal(a.condition, 'new');
+  assert.equal(a.mileage, null);
+  assert.equal(b.condition, 'used');
+  assert.equal(b.mileage, 31200);
+});

@@ -454,11 +454,15 @@ export function parseListingPage(html, { pageUrl, pageParam = '_p', excludedLoca
   for (const c of cardChunks(html)) merge(fromCardText(c.html, c.vin, pageUrl, excludedLocations), 'card');
 
   const vehicles = [...byVin.values()].map((v) => {
-    // Condition comes from the unit itself: a mileage value means used, none means new.
+    // Condition: the dealer's own detail link says it (/inventory/new-2027-… or
+    // /used-… / /certified-…). Without one, a mileage value means used.
+    const slug = (v.detail_url || '').match(/\/(new|used|certified(?:-used|-pre-owned)?|cpo|pre-owned)-(?:19|20)\d{2}-/i);
     const hasMiles = v.mileage != null && v.mileage > 0;
     const cpo = /certified|cpo/i.test(v.explicit_condition || '');
-    v.condition = hasMiles ? (cpo ? 'certified' : 'used') : 'new';
-    if (!hasMiles) v.mileage = null;
+    if (slug) v.condition = /^new$/i.test(slug[1]) ? 'new' : /certified|cpo/i.test(slug[1]) || cpo ? 'certified' : 'used';
+    else v.condition = hasMiles ? (cpo ? 'certified' : 'used') : 'new';
+    // A new unit's "mileage" on a listing page is delivery miles or fine print; don't show it.
+    if (v.condition === 'new' || !hasMiles) v.mileage = null;
     delete v.explicit_condition;
     return v;
   });
