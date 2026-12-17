@@ -3,7 +3,7 @@ import files from './static-manifest.js';
 
 const cacheFor = (path, type) =>
   type.startsWith('text/html') || path === '/robots.txt' || path === '/sitemap.xml'
-    ? 'public, max-age=300'
+    ? 'public, max-age=0, must-revalidate'
     : 'public, max-age=86400';
 
 export function serveStatic(request) {

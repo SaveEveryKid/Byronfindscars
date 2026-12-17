@@ -193,7 +193,7 @@ test('API: filters, Build Phase hidden by default, fee disclosure, no dealer cal
   assert.ok(camry.facets.models.length > 1, 'model facet ignores the model filter');
   const call = await h.api('include_hidden=1&per_page=60&sort=price_desc&page=8');
   assert.ok((await h.api('q=Camry LE')).total > 0);
-  assert.match(all.fee_disclosure, /\$899/);
+  assert.doesNotMatch(all.fee_disclosure, /\$899|dealer fee/i);
   assert.equal(all.stale, false);
   assert.equal(h.dealer.st.requests.length, before, 'the API never calls the dealer');
   const callForPrice = h.db.raw.prepare("SELECT price_text, price_cents FROM vehicles WHERE price_text = 'Please call for price'").get();

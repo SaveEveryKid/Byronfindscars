@@ -19,13 +19,20 @@ walk(pub);
 const out = join(root, 'src/static-files');
 rmSync(out, { recursive: true, force: true });
 mkdirSync(out);
+// Every local .js/.css a page links gets ?v=<content hash>, so a deploy can never
+// pair new HTML with a script the browser cached from the old one.
+const hash = (buf) => createHash('sha1').update(buf).digest('hex').slice(0, 16);
+const version = new Map(files.map((f) => ['/' + relative(pub, f).split('\\').join('/'), hash(readFileSync(f)).slice(0, 10)]));
+const stamp = (html) => html.replace(/(src|href)="(\/[^"?#]+\.(?:js|css))"/g, (m, a, u) => version.has(u) ? `${a}="${u}?v=${version.get(u)}"` : m);
 let imports = '', entries = '';
 files.forEach((f, i) => {
   const rel = '/' + relative(pub, f).split('\\').join('/');
   const type = types[extname(f).toLowerCase()];
   if (!type) throw new Error('no content type for ' + rel);
-  const etag = createHash('sha1').update(readFileSync(f)).digest('hex').slice(0, 16);
-  copyFileSync(f, join(out, `${i}.bin`));
+  let buf = readFileSync(f);
+  if (extname(f).toLowerCase() === '.html') buf = Buffer.from(stamp(buf.toString('utf8')));
+  const etag = hash(buf);
+  writeFileSync(join(out, `${i}.bin`), buf);
   imports += `import f${i} from './static-files/${i}.bin';\n`;
   entries += `  ${JSON.stringify(rel)}: { body: f${i}, type: ${JSON.stringify(type)}, etag: '"${etag}"' },\n`;
 });

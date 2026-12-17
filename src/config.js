@@ -66,7 +66,7 @@ export function loadConfig(env = {}) {
     feeDisclosure: str(
       env,
       'FEE_DISCLOSURE',
-      'Price includes a mandatory $899 dealer fee. Tax, title and tags are not included.'
+      'Prices are as listed by Singing River Toyota. Tax, title and tags are not included.'
     ),
 
     alertWebhookUrl: str(env, 'ALERT_WEBHOOK_URL', ''),
