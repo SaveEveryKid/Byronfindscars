@@ -27,6 +27,7 @@ code{color:#ffb3b5}a{color:#ff6b70}form{margin:12px 0}button{background:#d71920;
 <div class="kv">
 <b>Source</b><span>${esc(cfg.source.baseUrl + cfg.source.listPath)}?${esc(cfg.source.pageParam)}=N</span>
 <b>Crawler identifies as</b><code>${esc(cfg.source.userAgent)}</code>
+<b>Inventory comes from</b><span>${env.FEED_URL ? 'dealer feed (FEED_URL), pulled every cycle' : st.last_source === 'upload' ? 'uploaded file' : 'crawling the dealer site'}</span>
 <b>Units shown on site</b><span>${n?.n || 0}</span>
 <b>Last good pull</b><span>${ct(st.last_success_at)}</span>
 <b>Last attempt</b><span>${ct(st.last_attempt_at)}</span>
@@ -37,6 +38,18 @@ code{color:#ffb3b5}a{color:#ff6b70}form{margin:12px 0}button{background:#d71920;
 <b>Alert webhook</b><span>${cfg.alertWebhookUrl ? 'set' : 'not set — alerts only appear here'}</span>
 </div>
 <form method="post" action="/admin/sync?key=${esc(key)}&force=1"><button>Run a cycle now</button> <small>(takes about a minute; ignores the cool-down)</small></form>
+<h2>Load inventory from a file</h2>
+<p>Upload the store's inventory export (CSV, tab-separated or JSON). It replaces what the site shows: units not in the file come off the site.
+Needs a VIN column; Year, Make, Model, Trim, Stock, Price/Internet Price/MSRP, Status, Mileage, Color, Location and Photo URL columns are used when present.</p>
+<form id="imp"><input type="file" id="impfile" accept=".csv,.tsv,.txt,.json,text/csv"> <button>Upload and replace inventory</button></form>
+<pre id="impout" style="white-space:pre-wrap;color:#bbb"></pre>
+<script>
+document.getElementById('imp').onsubmit=async(e)=>{e.preventDefault();const f=document.getElementById('impfile').files[0];const o=document.getElementById('impout');
+if(!f){o.textContent='Choose a file first.';return}o.textContent='Uploading '+f.name+'…';
+try{const r=await fetch('/admin/import?key='+encodeURIComponent(${JSON.stringify(key)}),{method:'POST',headers:{'content-type':'text/plain'},body:await f.text()});
+const d=await r.json();o.textContent=(d.message||d.error||'')+'\n\n'+JSON.stringify({rows:d.rows,kept:d.kept,added:d.added,removed:d.removed,excluded:d.excluded,columns:d.columns,problems:d.problems},null,1);
+if(r.ok)setTimeout(()=>location.reload(),2500)}catch(err){o.textContent='Upload failed: '+err}};
+</script>
 <h2>Alerts</h2><table><tr><th>When</th><th>Kind</th><th>Message</th><th>Delivered</th></tr>
 ${(alerts.results || []).map((a) => row([ct(a.at), esc(a.kind), esc(a.message), esc(a.delivered)])).join('') || row(['—', '', 'none', ''])}</table>
 <h2>Run log</h2><table><tr><th>#</th><th>Started</th><th>Status</th><th>Pages ok / 304 / failed</th><th>Parsed</th><th>Excluded</th><th>Kept</th><th>+ / −</th><th>HTTP</th><th>Notes</th></tr>

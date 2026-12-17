@@ -63,3 +63,20 @@ deploy is a single script upload:
     npx wrangler d1 migrations apply byronfindscars --remote
     npx wrangler deploy
     npx wrangler secret put ADMIN_KEY
+
+## Loading inventory from the store's own export
+
+The dealer website blocks the crawler, so inventory can also come straight from
+the store:
+
+- **Upload:** open `/status?key=ADMIN_KEY`, choose the inventory export (CSV,
+  tab-separated or JSON) and press *Upload and replace inventory*. The file is
+  the whole lot: units not in it come off the site.
+- **Feed:** if the store's inventory provider gives a feed URL, set it as
+  `FEED_URL` (`npx wrangler secret put FEED_URL`). The cron then pulls the feed
+  every cycle instead of crawling.
+
+A VIN column is required. Year, Make, Model, Trim, Stock, Internet Price / Price
+/ MSRP, Status, Mileage, Exterior/Interior Color, Location, Photo/Image URL(s),
+VDP URL and New/Used columns are used when present (common header spellings are
+recognised; see `src/importer.js`).

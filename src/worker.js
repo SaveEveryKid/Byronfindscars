@@ -4,6 +4,7 @@
 //   /api/status          freshness
 //   /status?key=         run log, alerts, raw pages (ADMIN_KEY)
 //   POST /admin/sync?key=  run one cycle now
+//   POST /admin/import?key= load inventory from a dealer export (CSV/TSV/JSON body)
 //   everything else      static files from /public, bundled into the script
 
 import { runSync } from './sync.js';
@@ -11,6 +12,7 @@ import { inventory, status } from './api.js';
 import { statusPage, rawPage } from './status.js';
 import { loadConfig } from './config.js';
 import { serveStatic } from './static.js';
+import { importInventory, importFromFeed } from './importer.js';
 
 const keyOk = (request, env) => {
   const cfg = loadConfig(env);
@@ -38,6 +40,13 @@ export default {
         const result = await runSync(env, { trigger: 'manual', force: url.searchParams.get('force') === '1' });
         return new Response(JSON.stringify(result, null, 2), { headers: { 'content-type': 'application/json' } });
       }
+      if (p === '/admin/import' && request.method === 'POST') {
+        if (!keyOk(request, env)) return deny();
+        const text = await request.text();
+        if (!text.trim()) return new Response(JSON.stringify({ error: 'empty file' }), { status: 400, headers: { 'content-type': 'application/json' } });
+        const result = await importInventory(env, text, { source: 'upload' });
+        return new Response(JSON.stringify(result, null, 2), { status: result.status === 'ok' ? 200 : 422, headers: { 'content-type': 'application/json' } });
+      }
       if (p.startsWith('/api/')) return new Response(JSON.stringify({ error: 'not found' }), { status: 404, headers: { 'content-type': 'application/json' } });
     } catch (e) {
       console.error('request failed', p, e?.stack || e);
@@ -47,6 +56,12 @@ export default {
   },
 
   async scheduled(event, env, ctx) {
+    // A dealer-provided feed, when configured, replaces crawling.
+    if (env.FEED_URL) {
+      const r = await importFromFeed(env);
+      console.log('feed import', JSON.stringify(r));
+      return;
+    }
     const result = await runSync(env, { trigger: 'cron' });
     console.log('sync', JSON.stringify({ ...result, alerts: result.alerts?.length }));
   },

@@ -19,7 +19,8 @@ const SORTS = {
 async function freshness(db, cfg) {
   const st = await getState(db);
   const last = st.last_success_at || null;
-  const stale = !last || Date.now() - new Date(last) > cfg.staleAfterMinutes * 60000;
+  const limitMs = st.last_source === 'upload' ? cfg.importStaleAfterHours * 3600000 : cfg.staleAfterMinutes * 60000;
+  const stale = !last || Date.now() - new Date(last) > limitMs;
   return { last_success_at: last, last_attempt_at: st.last_attempt_at || null, stale };
 }
 

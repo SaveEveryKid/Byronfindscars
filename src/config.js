@@ -52,6 +52,8 @@ export function loadConfig(env = {}) {
     },
 
     staleAfterMinutes: int(env, 'STALE_AFTER_MINUTES', 75),
+    // Inventory loaded from an uploaded file is updated by hand, so it goes stale later.
+    importStaleAfterHours: int(env, 'IMPORT_STALE_AFTER_HOURS', 48),
     hardDeleteAfterHours: int(env, 'HARD_DELETE_AFTER_HOURS', 24),
     dropAlertFraction: Number(str(env, 'DROP_ALERT_FRACTION', '0.25')),
 
