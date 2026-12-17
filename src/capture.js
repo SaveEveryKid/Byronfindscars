@@ -24,8 +24,8 @@ export const isSourceUrl = (cfg, u) => {
 
 // Cars are upserted and stamped as seen. A partial pass never removes anything;
 // units not seen for CAPTURE_KEEP_DAYS come off the site (see expireUnseen).
-const UPSERT = `INSERT INTO vehicles (vin, stock, year, make, model, trim, drivetrain, ext_color, int_color, mileage, price_text, price_cents, status, location, detail_url, photo_url, condition, first_seen, last_seen, active, removed_at)
-  VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, NULL)
+const UPSERT = `INSERT INTO vehicles (vin, stock, year, make, model, trim, drivetrain, ext_color, int_color, mileage, price_text, price_cents, status, location, detail_url, photo_url, condition, features, first_seen, last_seen, active, removed_at)
+  VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, NULL)
   ON CONFLICT(vin) DO UPDATE SET
     stock = COALESCE(excluded.stock, vehicles.stock), year = COALESCE(excluded.year, vehicles.year),
     make = COALESCE(excluded.make, vehicles.make), model = COALESCE(excluded.model, vehicles.model),
@@ -34,7 +34,8 @@ const UPSERT = `INSERT INTO vehicles (vin, stock, year, make, model, trim, drive
     mileage = excluded.mileage, price_text = COALESCE(excluded.price_text, vehicles.price_text), price_cents = COALESCE(excluded.price_cents, vehicles.price_cents),
     status = COALESCE(excluded.status, vehicles.status), location = COALESCE(excluded.location, vehicles.location),
     detail_url = COALESCE(excluded.detail_url, vehicles.detail_url), photo_url = COALESCE(excluded.photo_url, vehicles.photo_url),
-    condition = excluded.condition, last_seen = excluded.last_seen, active = 1, removed_at = NULL`;
+    condition = excluded.condition, features = COALESCE(excluded.features, vehicles.features),
+    last_seen = excluded.last_seen, active = 1, removed_at = NULL`;
 
 export async function ingestCapture(env, { url, html }, { now = () => new Date() } = {}) {
   const cfg = loadConfig(env);
@@ -68,9 +69,16 @@ export async function ingestCapture(env, { url, html }, { now = () => new Date()
   for (let i = 0; i < kept.length; i += 50) {
     await db.batch(kept.slice(i, i + 50).map((v) => db.prepare(UPSERT).bind(
       v.vin, v.stock ?? null, v.year ?? null, v.make ?? null, v.model ?? null, v.trim ?? null, v.drivetrain ?? null, v.ext_color ?? null, v.int_color ?? null,
-      v.mileage ?? null, v.price_text ?? null, v.price_cents ?? null, v.status ?? null, v.location ?? null, v.detail_url ?? null, v.photo_url ?? null, v.condition, at, at)));
+      v.mileage ?? null, v.price_text ?? null, v.price_cents ?? null, v.status ?? null, v.location ?? null, v.detail_url ?? null, v.photo_url ?? null, v.condition,
+      v.features?.length ? JSON.stringify(v.features) : null, at, at)));
   }
   const added = kept.filter((v) => !active.has(v.vin)).length;
+  // Keep the newest few good pages too, so the reader can be improved against real markup.
+  await db.batch([
+    db.prepare('INSERT INTO raw_pages (run_id, page, url, http, reason, html, saved_at) VALUES (?, ?, ?, ?, ?, ?, ?)')
+      .bind(runId, null, url.slice(0, 500), 200, 'capture sample', html.slice(0, 3_000_000), at),
+    db.prepare("DELETE FROM raw_pages WHERE reason = 'capture sample' AND id NOT IN (SELECT id FROM raw_pages WHERE reason = 'capture sample' ORDER BY id DESC LIMIT 4)"),
+  ]);
   await db.batch(Object.entries({ last_success_at: at, last_source: 'capture' }).map(([k, v]) =>
     db.prepare('INSERT INTO sync_state (k, v) VALUES (?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v').bind(k, v)));
   const total = (await db.prepare('SELECT COUNT(*) AS n FROM vehicles WHERE active = 1').first())?.n || 0;

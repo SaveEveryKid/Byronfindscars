@@ -9,6 +9,8 @@
 // A page that has content but yields no VINs is a parse failure: the caller saves
 // the raw HTML so the selectors can be repaired without crawling again.
 
+import { featuresFrom } from './enrich.js';
+
 const VIN_RE = /\b[A-HJ-NPR-Z0-9]{17}\b/g;
 
 // --- VIN check digit (position 9). Filters out 17-character tokens that aren't VINs.
@@ -122,7 +124,7 @@ export function normalizeDrivetrain(s) {
   const t = clean(s);
   if (!t) return null;
   const m = t.match(DRIVETRAIN_RE);
-  if (!m) return t.length <= 24 ? t : null;
+  if (!m) return null;
   const k = m[1].toLowerCase().replace(/[-\s]/g, '');
   if (k === 'allwheeldrive') return 'AWD';
   if (k === 'frontwheeldrive') return 'FWD';
@@ -361,6 +363,12 @@ function fromCardText(chunkHtml, vin, baseUrl, excludedNames) {
     detail_url: absUrl(detail, baseUrl),
     photo_url: absUrl(img, baseUrl),
     explicit_condition: (t.match(/\b(Certified Pre-Owned|Pre-Owned|Used|New)\b/) || [])[1] || null,
+    // Feature badges/icons often carry their name only in title/alt/aria-label.
+    features: (() => {
+      const attrs = [...chunkHtml.matchAll(/\b(?:title|alt|aria-label|data-feature[\w-]*)\s*=\s*["']([^"']{3,80})["']/gi)].map((m) => m[1]).join(' | ');
+      const f = featuresFrom(t + ' | ' + attrs + ' | ' + (g(rx.int) || ''));
+      return f.length ? f : null;
+    })(),
   };
 }
 
@@ -437,7 +445,7 @@ export function isBlockPage(status, html) {
   return status === 403;
 }
 
-const FIELDS = ['stock', 'year', 'make', 'model', 'trim', 'drivetrain', 'ext_color', 'int_color', 'mileage', 'price_text', 'price_cents', 'status', 'location', 'detail_url', 'photo_url', 'explicit_condition'];
+const FIELDS = ['features', 'stock', 'year', 'make', 'model', 'trim', 'drivetrain', 'ext_color', 'int_color', 'mileage', 'price_text', 'price_cents', 'status', 'location', 'detail_url', 'photo_url', 'explicit_condition'];
 
 export function parseListingPage(html, { pageUrl, pageParam = '_p', excludedLocations = [] } = {}) {
   const byVin = new Map();

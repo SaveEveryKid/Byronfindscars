@@ -14,6 +14,7 @@ import { loadConfig } from './config.js';
 import { serveStatic } from './static.js';
 import { importInventory, importFromFeed } from './importer.js';
 import { ingestCapture, capturePage, expireUnseen, isSourceUrl } from './capture.js';
+import { enrich } from './enrich.js';
 
 const keyOk = (request, env) => {
   const cfg = loadConfig(env);
@@ -65,13 +66,19 @@ export default {
         let body;
         try { body = JSON.parse(await request.text()); } catch { body = {}; }
         const result = await ingestCapture(env, body || {});
+        if (result.ok) ctx.waitUntil(enrich(env).catch((e) => console.error('enrich', e)));
         return new Response(JSON.stringify(result), { status: result.ok ? 200 : 422, headers: { 'content-type': 'application/json', 'cache-control': 'no-store', ...cors } });
+      }
+      if (p === '/admin/enrich' && request.method === 'POST') {
+        if (!keyOk(request, env)) return deny();
+        return new Response(JSON.stringify(await enrich(env)), { headers: { 'content-type': 'application/json' } });
       }
       if (p === '/admin/import' && request.method === 'POST') {
         if (!keyOk(request, env)) return deny();
         const text = await request.text();
         if (!text.trim()) return new Response(JSON.stringify({ error: 'empty file' }), { status: 400, headers: { 'content-type': 'application/json' } });
         const result = await importInventory(env, text, { source: 'upload' });
+        if (result.status === 'ok') ctx.waitUntil(enrich(env).catch((e) => console.error('enrich', e)));
         return new Response(JSON.stringify(result, null, 2), { status: result.status === 'ok' ? 200 : 422, headers: { 'content-type': 'application/json' } });
       }
       if (p.startsWith('/api/')) return new Response(JSON.stringify({ error: 'not found' }), { status: 404, headers: { 'content-type': 'application/json' } });
@@ -85,6 +92,7 @@ export default {
   async scheduled(event, env, ctx) {
     const expired = await expireUnseen(env);
     if (expired) console.log('expired unseen units', expired);
+    try { console.log('enrich', JSON.stringify(await enrich(env))); } catch (e) { console.error('enrich', e); }
     // A dealer-provided feed, when configured, replaces crawling.
     if (env.FEED_URL) {
       const r = await importFromFeed(env);

@@ -443,10 +443,10 @@
 <!-- ==================== SEARCH BAR ==================== -->
 <div class="wrap searchbar">
   <form id="searchForm" role="search" aria-label="Search inventory">
-    <div class="q"><label for="sq">Search Singing River inventory</label><input class="field" id="sq" type="search" placeholder="Tacoma, RAV4 hybrid, stock #…" autocomplete="off"></div>
+    <div class="q"><label for="sq">Search Singing River inventory</label><input class="field" id="sq" type="search" placeholder="Tacoma, third row, leather, stock #…" autocomplete="off"></div>
     <div><label for="scond">Condition</label><select class="field" id="scond"><option value="">New &amp; used</option><option value="new">New</option><option value="used">Used</option></select></div>
     <div><label for="smodel">Model</label><select class="field" id="smodel"><option value="">Any model</option></select></div>
-    <div><label for="ssort">Sort</label><select class="field" id="ssort"><option value="recent">Newest arrivals</option><option value="price_asc">Price: low to high</option><option value="price_desc">Price: high to low</option><option value="year_desc">Year: newest</option><option value="miles_asc">Miles: lowest</option></select></div>
+    <div><label for="ssort">Sort</label><select class="field" id="ssort"><option value="price_asc">Price: low to high</option><option value="price_desc">Price: high to low</option><option value="year_desc">Year: newest</option><option value="miles_asc">Miles: lowest</option><option value="recent">Newest arrivals</option></select></div>
     <button class="btn" type="submit">Search</button>
   </form>
 </div>
@@ -469,6 +469,7 @@
       <div><p class="kicker mono">Singing River · Tuscumbia</p><h2 class="disp">Current <em>inventory</em></h2><span class="underline"></span></div>
       <span class="count" id="count" aria-live="polite"></span>
     </div>
+    <div class="bodybar" id="bodyBar" role="group" aria-label="Vehicle type"></div>
     <div class="toolbar">
       <div class="tabs" role="group" aria-label="Condition">
         <button type="button" data-cond="" aria-pressed="true">All</button>
@@ -476,7 +477,10 @@
         <button type="button" data-cond="used" aria-pressed="false">Used</button>
       </div>
       <div class="tools-r">
-        <label class="check"><input type="checkbox" id="showBuild"> Include factory allocations (not built yet)</label>
+        <button type="button" class="fbtn" id="openFilters" aria-haspopup="dialog" aria-controls="fdrawer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>Filters<span class="fcount" id="fcount" hidden></span></button>
+        <label class="sortlbl"><span class="sr">Sort</span><select class="field sortsel" id="sortSel">
+          <option value="price_asc">Price: low to high</option><option value="price_desc">Price: high to low</option><option value="year_desc">Year: newest</option><option value="miles_asc">Miles: lowest</option><option value="recent">Newest arrivals</option>
+        </select></label>
       </div>
     </div>
     <div class="chipbar" id="activeChips"></div>
@@ -487,7 +491,15 @@
     <div class="pager" id="pager" hidden>
       <button type="button" id="prev">← Prev</button><span id="pageInfo"></span><button type="button" id="next">Next →</button>
     </div>
-    <p class="disclosure" id="disclosure"><b>*</b> Price includes a mandatory $899 dealer fee. Tax, title and tags are not included. Listings are copied from Singing River's published inventory about every 30 minutes, so a car can sell or change between checks. Text me before you drive over and I'll confirm it's still here.</p>
+    <p class="disclosure" id="disclosure"><b>*</b> Price includes a mandatory $899 dealer fee. Tax, title and tags are not included. Listings are copied from Singing River's published inventory and refreshed regularly, so a car can sell or change between updates. Text me before you drive over and I'll confirm it's still here.</p>
+  </div>
+  <div class="fdrawer" id="fdrawer" hidden>
+    <div class="fscrim" data-fclose></div>
+    <div class="fpanel" role="dialog" aria-modal="true" aria-labelledby="fTitle">
+      <header><h3 id="fTitle">Filters</h3><button type="button" class="fx" data-fclose aria-label="Close filters">✕</button></header>
+      <div class="fbody" id="fbody"></div>
+      <footer><button type="button" class="btn ghost" id="fClear">Clear all</button><button type="button" class="btn" id="fApply" data-fclose>Show vehicles</button></footer>
+    </div>
   </div>
 </section>
 

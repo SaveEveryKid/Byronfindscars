@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { runSync, getState } from '../src/sync.js';
 import { inventory } from '../src/api.js';
+import { enrich } from '../src/enrich.js';
 import { fakeD1, fakeDealer, makeLot, testEnv, withHooks } from './helpers.js';
 
 // A clock we control, and a sleep that only records what it was asked to wait.
@@ -178,6 +179,8 @@ test('304 Not Modified keeps units present and sends If-Modified-Since', async (
 test('API: filters, Build Phase hidden by default, fee disclosure, no dealer calls', async () => {
   const h = harness();
   await h.run();
+  const e = await enrich(testEnv(h.db), { fetchImpl: async () => { throw new Error('offline'); } });
+  assert.equal(e.decodeError, 'offline');
   const before = h.dealer.st.requests.length;
   const all = await h.api();
   const build = await h.api('include_hidden=1');
