@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Refer somebody &middot; Byron Finds Cars</title>
-<meta name="description" content="Know somebody shopping for a vehicle? Send them to Byron. If they buy, you get $100.">
+<meta name="description" content="Know somebody shopping for a vehicle? Send them to Byron. He'll take good care of them and keep you posted.">
 <link rel="canonical" href="https://byronfindscars.com/refer">
 <meta name="robots" content="index,follow">
 <meta name="theme-color" content="#14181C">
@@ -12,7 +12,7 @@
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://byronfindscars.com/refer">
 <meta property="og:title" content="Know somebody shopping for a vehicle?">
-<meta property="og:description" content="Send them my way. If they buy from me, I'll send you $100 as a thank-you.">
+<meta property="og:description" content="Send them my way. I'll take good care of them and keep you posted.">
 <meta property="og:image" content="https://byronfindscars.com/og-image.jpg">
 <meta name="twitter:card" content="summary_large_image">
 
@@ -472,8 +472,8 @@ html{scroll-behavior:smooth}
     <div>
       <p class="eyebrow">Referrals</p>
       <h1>Somebody you know is looking right now.<span class="lo">They just haven&rsquo;t told you yet.</span></h1>
-      <p class="money mono"><b>$100</b> <span>when they buy</span></p>
-      <p class="lede">Send me somebody who&rsquo;s shopping for a vehicle. If they buy from me, I&rsquo;ll send you <b>$100</b> as a thank-you for helping me grow. Takes about forty seconds.</p>
+      
+      <p class="lede">Send me somebody who&rsquo;s shopping for a vehicle. I&rsquo;ll take good care of them, and I&rsquo;ll keep you posted on how it goes. Takes about forty seconds.</p>
       <a class="btn" href="#slip">Send me a name &nbsp;&rarr;</a>
     </div>
 
@@ -532,8 +532,8 @@ html{scroll-behavior:smooth}
               <div class="field" id="f-yphone">
                 <label class="lbl" for="yphone">Your cell</label>
                 <input type="tel" id="yphone" name="yphone" inputmode="tel" autocomplete="tel-national" placeholder="(256) 555-0134" enterkeyhint="next" required>
-                <span class="help">So I know where the $100 goes.</span>
-                <span class="err" id="e-yphone">I need a number to send the $100 to.</span>
+                <span class="help">So I can let you know how it goes.</span>
+                <span class="err" id="e-yphone">I need a number so I can keep you posted.</span>
               </div>
             </div>
           </fieldset>
@@ -596,17 +596,13 @@ html{scroll-behavior:smooth}
 
 <section class="how">
   <div class="wrap">
-    <p class="eyebrow">The thank-you</p>
-    <h2>How the $100 works.</h2>
-    <p class="sub">Three steps, no catch, no app to download.</p>
+    <p class="eyebrow">How it works</p>
+    <h2>Three steps. No app to download.</h2>
     <ol class="steps">
-      <li><span class="n">01</span><h3>You send it before they buy</h3><p>That&rsquo;s the only rule that really matters. I can&rsquo;t backfill a referral after the fact &mdash; once somebody&rsquo;s already in the process there&rsquo;s no honest way to credit it to you.</p></li>
-      <li><span class="n">02</span><h3>They buy a vehicle from me</h3><p>From me specifically. If they wander in and end up with another salesperson, I can&rsquo;t claim it, and I&rsquo;m not going to pretend otherwise.</p></li>
-      <li><span class="n">03</span><h3>You get $100 after delivery</h3><p>Once they take delivery, I send it. I&rsquo;ll text you when it&rsquo;s on the way, and I&rsquo;ll tell you either way &mdash; including if it didn&rsquo;t work out.</p></li>
+      <li><span class="n">01</span><h3>You send me a name</h3><p>Fill in the slip above. Either I reach out, or you pass my number along. Whichever is more comfortable for them.</p></li>
+      <li><span class="n">02</span><h3>I take care of them</h3><p>Straight answers, no pressure. I&rsquo;ll find what they actually want, including stuff that never makes it online.</p></li>
+      <li><span class="n">03</span><h3>I keep you posted</h3><p>I&rsquo;ll text you how it went either way, so you&rsquo;re never left wondering whether I followed up.</p></li>
     </ol>
-    <p class="terms">
-      One thank-you per referred buyer. If a referral was already in my customer list or already working with me, it doesn&rsquo;t qualify. Not available where my employer&rsquo;s policy or state law says otherwise. If I pay you $600 or more across a year, the IRS requires me to issue a 1099 &mdash; I&rsquo;ll let you know well before that happens.
-    </p>
   </div>
 </section>
 
@@ -788,10 +784,10 @@ html{scroll-behavior:smooth}
       html += '<div class="fwd"><span class="cap">Copy this to ' + esc(them) + '</span><span id="fwdText"></span></div>';
       html += '<button type="button" class="btn ghost" id="copyBtn" style="width:100%">Copy the message</button>';
       html += '<p class="copied" id="copied">Copied.</p>';
-      html += "<p>When " + esc(them) + " texts me, your name is the tag on it. If they buy, the $100 is yours.</p>";
+      html += "<p>When " + esc(them) + " texts me, I\u2019ll know you sent them. Thank you.</p>";
     } else {
       html += "<p>I&rsquo;ll reach out to " + esc(them) +
-              ". If they buy from me, your $100 goes out after they take delivery &mdash; and I&rsquo;ll text you either way.</p>";
+              ". I&rsquo;ll take good care of them and text you how it goes.</p>";
       html += "<p>If your messaging app didn&rsquo;t open, text me straight at <a href=\"sms:" + CELL + "\" style=\"color:#B01109\">" + CELL_PRETTY + "</a>.</p>";
     }
     $("doneBody").innerHTML = html;
