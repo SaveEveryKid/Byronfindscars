@@ -43,7 +43,9 @@
     "HARD_DELETE_AFTER_HOURS": "24",
     "DROP_ALERT_FRACTION": "0.25",
     "FEE_DISCLOSURE": "Price includes a mandatory $899 dealer fee. Tax, title and tags are not included.",
-    "SYNC_ENABLED": "true"
+    "SYNC_ENABLED": "false",
+    "CAPTURE_KEEP_DAYS": "5"
   }
-  // Secrets (wrangler secret put): ADMIN_KEY, ALERT_WEBHOOK_URL (optional)
+  // Secrets (wrangler secret put): ADMIN_KEY, CAPTURE_KEY, ALERT_WEBHOOK_URL (optional), FEED_URL (optional)
+  // SYNC_ENABLED is off: the dealer site refuses the crawler, so inventory comes from one-tap capture.
 }

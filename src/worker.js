@@ -13,6 +13,7 @@ import { statusPage, rawPage } from './status.js';
 import { loadConfig } from './config.js';
 import { serveStatic } from './static.js';
 import { importInventory, importFromFeed } from './importer.js';
+import { ingestCapture, capturePage, expireUnseen, isSourceUrl } from './capture.js';
 
 const keyOk = (request, env) => {
   const cfg = loadConfig(env);
@@ -23,6 +24,18 @@ const keyOk = (request, env) => {
   let diff = 0;
   for (let i = 0; i < given.length; i++) diff |= given.charCodeAt(i) ^ cfg.adminKey.charCodeAt(i);
   return diff === 0;
+};
+// The capture key only opens the capture window and its save endpoint.
+const captureKeyOk = (request, env) => {
+  const cfg = loadConfig(env);
+  const given = new URL(request.url).searchParams.get('key') || '';
+  for (const k of [cfg.captureKey, cfg.adminKey]) {
+    if (!k || given.length !== k.length) continue;
+    let diff = 0;
+    for (let i = 0; i < given.length; i++) diff |= given.charCodeAt(i) ^ k.charCodeAt(i);
+    if (diff === 0) return true;
+  }
+  return false;
 };
 const deny = () => new Response('Not found', { status: 404 });
 
@@ -40,6 +53,20 @@ export default {
         const result = await runSync(env, { trigger: 'manual', force: url.searchParams.get('force') === '1' });
         return new Response(JSON.stringify(result, null, 2), { headers: { 'content-type': 'application/json' } });
       }
+      if (p === '/capture' && request.method === 'GET') {
+        return captureKeyOk(request, env) ? capturePage(env, url.searchParams.get('key')) : deny();
+      }
+      if (p === '/admin/capture' && (request.method === 'POST' || request.method === 'OPTIONS')) {
+        const origin = request.headers.get('origin') || '';
+        const cfg = loadConfig(env);
+        const cors = isSourceUrl(cfg, origin) ? { 'access-control-allow-origin': origin, 'access-control-allow-methods': 'POST', 'access-control-allow-headers': 'content-type', vary: 'origin' } : {};
+        if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
+        if (!captureKeyOk(request, env)) return deny();
+        let body;
+        try { body = JSON.parse(await request.text()); } catch { body = {}; }
+        const result = await ingestCapture(env, body || {});
+        return new Response(JSON.stringify(result), { status: result.ok ? 200 : 422, headers: { 'content-type': 'application/json', 'cache-control': 'no-store', ...cors } });
+      }
       if (p === '/admin/import' && request.method === 'POST') {
         if (!keyOk(request, env)) return deny();
         const text = await request.text();
@@ -56,6 +83,8 @@ export default {
   },
 
   async scheduled(event, env, ctx) {
+    const expired = await expireUnseen(env);
+    if (expired) console.log('expired unseen units', expired);
     // A dealer-provided feed, when configured, replaces crawling.
     if (env.FEED_URL) {
       const r = await importFromFeed(env);

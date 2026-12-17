@@ -1,5 +1,6 @@
 import { loadConfig } from './config.js';
 import { getState } from './sync.js';
+import { captureSetupHtml } from './capture.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const ct = (iso) => (iso ? new Date(iso).toLocaleString('en-US', { timeZone: 'America/Chicago', dateStyle: 'medium', timeStyle: 'short' }) + ' CT' : '—');
@@ -27,7 +28,7 @@ code{color:#ffb3b5}a{color:#ff6b70}form{margin:12px 0}button{background:#d71920;
 <div class="kv">
 <b>Source</b><span>${esc(cfg.source.baseUrl + cfg.source.listPath)}?${esc(cfg.source.pageParam)}=N</span>
 <b>Crawler identifies as</b><code>${esc(cfg.source.userAgent)}</code>
-<b>Inventory comes from</b><span>${env.FEED_URL ? 'dealer feed (FEED_URL), pulled every cycle' : st.last_source === 'upload' ? 'uploaded file' : 'crawling the dealer site'}</span>
+<b>Inventory comes from</b><span>${env.FEED_URL ? 'dealer feed (FEED_URL), pulled every cycle' : st.last_source === 'upload' ? 'uploaded file' : st.last_source === 'capture' ? 'one-tap capture' : 'crawling the dealer site'}</span>
 <b>Units shown on site</b><span>${n?.n || 0}</span>
 <b>Last good pull</b><span>${ct(st.last_success_at)}</span>
 <b>Last attempt</b><span>${ct(st.last_attempt_at)}</span>
@@ -38,6 +39,7 @@ code{color:#ffb3b5}a{color:#ff6b70}form{margin:12px 0}button{background:#d71920;
 <b>Alert webhook</b><span>${cfg.alertWebhookUrl ? 'set' : 'not set — alerts only appear here'}</span>
 </div>
 <form method="post" action="/admin/sync?key=${esc(key)}&force=1"><button>Run a cycle now</button> <small>(takes about a minute; ignores the cool-down)</small></form>
+${captureSetupHtml(env, cfg.captureKey || cfg.adminKey)}
 <h2>Load inventory from a file</h2>
 <p>Upload the store's inventory export (CSV, tab-separated or JSON). It replaces what the site shows: units not in the file come off the site.
 Needs a VIN column; Year, Make, Model, Trim, Stock, Price/Internet Price/MSRP, Status, Mileage, Color, Location and Photo URL columns are used when present.</p>

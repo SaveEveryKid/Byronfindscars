@@ -80,3 +80,13 @@ A VIN column is required. Year, Make, Model, Trim, Stock, Internet Price / Price
 / MSRP, Status, Mileage, Exterior/Interior Color, Location, Photo/Image URL(s),
 VDP URL and New/Used columns are used when present (common header spellings are
 recognised; see `src/importer.js`).
+
+## One-tap capture (current inventory source)
+
+The dealer site refuses the crawler (`SYNC_ENABLED` is `false`), so Byron
+captures inventory himself: he browses Singing River's new-vehicles pages and
+taps the **Save to BFC** bookmark on each one (set up from `/status`). The page
+he is looking at is sent to `/admin/capture` and its cars are saved; cars at
+other stores are skipped. Cars not captured for `CAPTURE_KEEP_DAYS` (5) come off
+the site. Pages the parser can't read are kept under "Saved raw pages" on
+`/status` for repair. Secret: `CAPTURE_KEY` (only opens capture).
