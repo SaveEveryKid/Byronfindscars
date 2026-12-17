@@ -44,6 +44,9 @@ export async function ingestCapture(env, { url, html }, { now = () => new Date()
   if (typeof html !== 'string' || html.length < 200) return { ok: false, error: 'The page came through empty. Let it finish loading, then tap again.' };
 
   const { vehicles } = parseListingPage(html, { pageUrl: url, pageParam: cfg.source.pageParam, excludedLocations: cfg.excludedLocations });
+  // Strip markup that rides along in labels (e.g. "Supersonic Red <sup>1</sup>").
+  const TEXT = ['stock', 'make', 'model', 'trim', 'drivetrain', 'ext_color', 'int_color', 'price_text', 'status', 'location'];
+  for (const v of vehicles) for (const k of TEXT) if (typeof v[k] === 'string') v[k] = v[k].replace(/<sup[^>]*>.*?<\/sup>/gi, '').replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim() || null;
   const excl = cfg.excludedLocations.map((s) => s.toLowerCase());
   const kept = vehicles.filter((v) => !(v.location && excl.some((e) => v.location.toLowerCase().includes(e))));
   const excluded = vehicles.length - kept.length;
